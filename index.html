@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Boyle's Law – GCSE Physics</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',sans-serif; background:#0f1117; color:#e2e8f0; padding:20px; }
+h1 { text-align:center; font-size:1.9rem; font-weight:700; background:linear-gradient(135deg,#60a5fa,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:4px; }
+.sub { text-align:center; color:#94a3b8; font-size:0.9rem; margin-bottom:18px; }
+.law-box { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:13px 20px; text-align:center; margin:0 auto 22px; max-width:540px; }
+.formula { font-size:1.6rem; font-weight:700; color:#f59e0b; letter-spacing:3px; }
+.formula-desc { color:#94a3b8; font-size:0.82rem; margin-top:3px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; max-width:940px; margin:0 auto 20px; }
+@media(max-width:650px){ .grid { grid-template-columns:1fr; } }
+.panel { background:#1e293b; border:1px solid #334155; border-radius:14px; padding:18px; }
+.panel-title { font-size:0.8rem; font-weight:600; color:#93c5fd; text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; }
+.center { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.ctrl { display:flex; align-items:center; gap:10px; width:260px; }
+.ctrl span { font-size:0.72rem; color:#64748b; white-space:nowrap; }
+input[type=range] { flex:1; -webkit-appearance:none; height:6px; border-radius:3px; background:#334155; outline:none; cursor:pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:linear-gradient(135deg,#60a5fa,#a78bfa); cursor:pointer; box-shadow:0 0 6px rgba(96,165,250,0.5); }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.stat { background:#0f1117; border:1px solid #334155; border-radius:10px; padding:10px; text-align:center; }
+.stat .lbl { font-size:0.68rem; color:#64748b; text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px; }
+.stat .val { font-size:1.4rem; font-weight:700; }
+.stat .unit { font-size:0.68rem; color:#64748b; }
+.vc{color:#34d399;} .pc{color:#f87171;} .pvc{color:#f59e0b;}
+.speed-row { display:flex; align-items:center; gap:7px; }
+.sbtn { background:#334155; border:1px solid #475569; border-radius:6px; color:#e2e8f0; padding:4px 11px; font-size:0.72rem; cursor:pointer; transition:background .15s; }
+.sbtn.on { background:linear-gradient(135deg,#60a5fa,#a78bfa); border-color:transparent; color:#fff; }
+.sbtn:hover:not(.on){ background:#475569; }
+.explain { max-width:940px; margin:0 auto; background:#1e293b; border:1px solid #334155; border-radius:14px; padding:16px 22px; }
+.explain .panel-title { margin-bottom:8px; }
+.explain p { color:#cbd5e1; font-size:0.87rem; line-height:1.7; }
+.explain strong { color:#f59e0b; }
+</style>
+</head>
+<body>
+
+<h1>Boyle's Law</h1>
+<p class="sub">GCSE Physics — Gas Pressure &amp; Volume Simulation</p>
+
+<div class="law-box">
+  <div class="formula">P × V = constant</div>
+  <div class="formula-desc">At constant temperature, pressure × volume always stays the same</div>
+</div>
+
+<div class="grid">
+
+  <!-- LEFT: Simulation -->
+  <div class="panel">
+    <div class="panel-title">🔬 Gas Container</div>
+    <div class="center">
+      <canvas id="sim" width="260" height="290"></canvas>
+      <div class="ctrl">
+        <span>Compress ◀</span>
+        <input type="range" id="vsl" min="25" max="90" value="55">
+        <span>▶ Expand</span>
+      </div>
+      <div style="font-size:0.7rem;color:#64748b">drag the slider to change the volume</div>
+      <div class="speed-row">
+        <span style="font-size:0.72rem;color:#64748b">Particle speed:</span>
+        <button class="sbtn" onclick="setSpd(1)">Slow</button>
+        <button class="sbtn on" onclick="setSpd(2)">Normal</button>
+        <button class="sbtn" onclick="setSpd(3)">Fast</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Data -->
+  <div class="panel">
+    <div class="panel-title">📊 Live Measurements</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="lbl">Volume</div>
+        <div class="val vc" id="vv">100</div>
+        <div class="unit">cm³ (relative)</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Pressure</div>
+        <div class="val pc" id="pv">1.00</div>
+        <div class="unit">atm (relative)</div>
+      </div>
+      <div class="stat" style="grid-column:1/-1">
+        <div class="lbl">P × V — stays constant!</div>
+        <div class="val pvc" id="pvv">100</div>
+        <div class="unit">always the same ✓</div>
+      </div>
+    </div>
+    <div class="panel-title">📈 Pressure–Volume Graph</div>
+    <canvas id="graph" width="280" height="178"></canvas>
+    <div style="font-size:0.7rem;color:#64748b;text-align:center;margin-top:5px">
+      The red dot moves along the curve — it never leaves it!
+    </div>
+  </div>
+
+</div>
+
+<div class="explain">
+  <div class="panel-title">💡 What's happening?</div>
+  <p>
+    Gas is made of tiny particles bouncing around at high speed.
+    When you <strong>compress the gas</strong> (reduce volume), the same number of particles are squeezed
+    into a smaller space — they collide with the walls <strong>more frequently</strong>, creating <strong>higher pressure</strong>.
+    When you <strong>expand the gas</strong>, particles have more room, hit the walls less often, and pressure <strong>drops</strong>.<br><br>
+    Boyle's Law: <strong>pressure and volume are inversely proportional</strong> — double the pressure and you halve the volume.
+    This only holds at <strong>constant temperature</strong>, because temperature controls how fast particles move.
+    Watch the P × V value — it never changes, no matter where you move the slider!
+  </p>
+</div>
+
+<script>
+const sc = document.getElementById('sim'), sg = sc.getContext('2d');
+const gc = document.getElementById('graph'), gg = gc.getContext('2d');
+const slider = document.getElementById('vsl');
+const PV0 = 100, CX = 28, CY = 18, CW = 196, N = 26;
+let spd = 2, volPct = 55;
+
+function getCH() { return 52 + (volPct - 25) / 65 * 182; }
+function getV()  { return Math.round(25 + (volPct - 25) / 65 * 175); }
+function getP()  { return (PV0 / getV()).toFixed(2); }
+
+// Particles
+const parts = [];
+(function init() {
+  for (let i = 0; i < N; i++) parts.push({
+    x: CX + 7 + Math.random() * (CW - 14),
+    y: CY + 7 + Math.random() * (getCH() - 14),
+    vx: (Math.random() - .5) * 2.4,
+    vy: (Math.random() - .5) * 2.4,
+    h: 180 + Math.floor(Math.random() * 80)
+  });
+})();
+
+function clamp() {
+  const bot = CY + getCH();
+  parts.forEach(p => {
+    p.x = Math.max(CX + 5, Math.min(CX + CW - 5, p.x));
+    p.y = Math.max(CY + 5, Math.min(bot - 5, p.y));
+  });
+}
+
+function tick() {
+  const bot = CY + getCH(), s = spd, R = 5, D = R * 2;
+
+  // Move particles & bounce off walls
+  parts.forEach(p => {
+    p.x += p.vx * s; p.y += p.vy * s;
+    if (p.x - R < CX)      { p.x = CX + R;      p.vx =  Math.abs(p.vx); }
+    if (p.x + R > CX + CW) { p.x = CX + CW - R; p.vx = -Math.abs(p.vx); }
+    if (p.y - R < CY)      { p.y = CY + R;       p.vy =  Math.abs(p.vy); }
+    if (p.y + R > bot)     { p.y = bot - R;       p.vy = -Math.abs(p.vy); }
+  });
+
+  // Elastic particle-particle collisions
+  for (let i = 0; i < parts.length; i++) {
+    for (let j = i + 1; j < parts.length; j++) {
+      const a = parts[i], b = parts[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < D && dist > 0) {
+        const nx = dx / dist, ny = dy / dist;
+        const overlap = (D - dist) / 2;
+        a.x -= nx * overlap; a.y -= ny * overlap;
+        b.x += nx * overlap; b.y += ny * overlap;
+        const dvx = a.vx - b.vx, dvy = a.vy - b.vy;
+        const dot = dvx * nx + dvy * ny;
+        if (dot > 0) {
+          a.vx -= dot * nx; a.vy -= dot * ny;
+          b.vx += dot * nx; b.vy += dot * ny;
+        }
+      }
+    }
+  }
+}
+
+function drawSim() {
+  sg.clearRect(0, 0, sc.width, sc.height);
+  const ch = getCH(), top = CY, bot = CY + ch;
+
+  // Gas body
+  const bg = sg.createLinearGradient(CX, 0, CX + CW, 0);
+  bg.addColorStop(0, '#1e3a5f'); bg.addColorStop(.5, '#172032'); bg.addColorStop(1, '#1e3a5f');
+  sg.fillStyle = bg;
+  sg.beginPath(); sg.roundRect(CX, top, CW, ch, [0, 0, 8, 8]); sg.fill();
+  sg.strokeStyle = '#475569'; sg.lineWidth = 2;
+  sg.beginPath(); sg.roundRect(CX, top, CW, ch, [0, 0, 8, 8]); sg.stroke();
+
+  // Pressure heat tint
+  const a = Math.min(0.3, (parseFloat(getP()) - 0.5) * 0.17);
+  sg.fillStyle = `rgba(248,113,113,${a})`;
+  sg.beginPath(); sg.roundRect(CX, top, CW, ch, [0, 0, 8, 8]); sg.fill();
+
+  // Piston
+  sg.fillStyle = '#253854'; sg.fillRect(CX - 8, top - 26, CW + 16, 26);
+  sg.strokeStyle = '#60a5fa'; sg.lineWidth = 2; sg.strokeRect(CX - 8, top - 26, CW + 16, 26);
+  sg.fillStyle = '#93c5fd'; sg.font = 'bold 10px Segoe UI'; sg.textAlign = 'center';
+  sg.fillText('PISTON  ▼', CX + CW / 2, top - 9);
+
+  // Particles
+  parts.forEach(p => {
+    const g2 = sg.createRadialGradient(p.x - 1, p.y - 1, 1, p.x, p.y, 5);
+    g2.addColorStop(0, `hsla(${p.h},78%,80%,1)`);
+    g2.addColorStop(1, `hsla(${p.h},65%,44%,1)`);
+    sg.beginPath(); sg.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    sg.fillStyle = g2; sg.fill();
+  });
+
+  // Volume arrow
+  const ax = CX + CW + 15;
+  sg.strokeStyle = '#34d399'; sg.lineWidth = 1.5;
+  sg.beginPath(); sg.moveTo(ax, top + 4); sg.lineTo(ax, bot - 4); sg.stroke();
+  [[ax, top + 4, -1], [ax, bot - 4, 1]].forEach(([x, y, d]) => {
+    sg.beginPath(); sg.moveTo(x, y); sg.lineTo(x - 4, y + d * 7); sg.lineTo(x + 4, y + d * 7);
+    sg.closePath(); sg.fillStyle = '#34d399'; sg.fill();
+  });
+  sg.fillStyle = '#34d399'; sg.font = 'bold 11px Segoe UI'; sg.textAlign = 'center';
+  sg.save(); sg.translate(ax + 11, top + ch / 2); sg.rotate(Math.PI / 2); sg.fillText('V', 0, 0); sg.restore();
+}
+
+function drawGraph() {
+  const W = gc.width, H = gc.height, PL = 38, PR = 12, PT = 12, PB = 30;
+  const gW = W - PL - PR, gH = H - PT - PB;
+  gg.clearRect(0, 0, W, H);
+  gg.fillStyle = '#0f1117'; gg.beginPath(); gg.roundRect(PL, PT, gW, gH, 5); gg.fill();
+
+  // Grid
+  gg.strokeStyle = '#1e293b'; gg.lineWidth = 1;
+  for (let i = 1; i < 5; i++) {
+    const x = PL + i / 5 * gW, y = PT + i / 5 * gH;
+    gg.beginPath(); gg.moveTo(x, PT); gg.lineTo(x, PT + gH); gg.stroke();
+    gg.beginPath(); gg.moveTo(PL, y); gg.lineTo(PL + gW, y); gg.stroke();
+  }
+  // Axes
+  gg.strokeStyle = '#475569'; gg.lineWidth = 1.5;
+  gg.beginPath(); gg.moveTo(PL, PT); gg.lineTo(PL, PT + gH); gg.lineTo(PL + gW, PT + gH); gg.stroke();
+  // Labels
+  gg.fillStyle = '#64748b'; gg.font = '10px Segoe UI'; gg.textAlign = 'center';
+  gg.fillText('Volume →', PL + gW / 2, H - 2);
+  gg.save(); gg.translate(10, PT + gH / 2); gg.rotate(-Math.PI / 2); gg.fillText('Pressure →', 0, 0); gg.restore();
+
+  const vMin = 20, vMax = 200, pMin = PV0 / vMax, pMax = PV0 / vMin;
+  const cx = v => PL + (v - vMin) / (vMax - vMin) * gW;
+  const cy = p => PT + gH - (p - pMin) / (pMax - pMin) * gH;
+
+  // Curve
+  gg.beginPath(); gg.strokeStyle = '#f59e0b'; gg.lineWidth = 2.5;
+  for (let v = vMin; v <= vMax; v += 2) {
+    v === vMin ? gg.moveTo(cx(v), cy(PV0 / v)) : gg.lineTo(cx(v), cy(PV0 / v));
+  }
+  gg.stroke();
+
+  // Current dot with crosshairs
+  const cv = getV(), dx = cx(cv), dy = cy(PV0 / cv);
+  gg.strokeStyle = '#334155'; gg.lineWidth = 1; gg.setLineDash([3, 3]);
+  gg.beginPath(); gg.moveTo(dx, dy); gg.lineTo(dx, PT + gH); gg.stroke();
+  gg.beginPath(); gg.moveTo(dx, dy); gg.lineTo(PL, dy); gg.stroke();
+  gg.setLineDash([]);
+  gg.beginPath(); gg.arc(dx, dy, 6, 0, Math.PI * 2);
+  gg.fillStyle = '#f87171'; gg.fill();
+  gg.strokeStyle = '#fff'; gg.lineWidth = 2; gg.stroke();
+}
+
+function updateStats() {
+  const v = getV(), p = getP();
+  document.getElementById('vv').textContent = v;
+  document.getElementById('pv').textContent = p;
+  document.getElementById('pvv').textContent = Math.round(v * parseFloat(p));
+}
+
+function setSpd(s) {
+  spd = s;
+  document.querySelectorAll('.sbtn').forEach((b, i) => b.classList.toggle('on', i + 1 === s));
+}
+
+slider.addEventListener('input', () => { volPct = parseInt(slider.value); clamp(); updateStats(); });
+
+function loop() { tick(); drawSim(); drawGraph(); requestAnimationFrame(loop); }
+clamp(); updateStats(); loop();
+</script>
+</body>
+</html>
